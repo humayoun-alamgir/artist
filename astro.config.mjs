@@ -12,7 +12,14 @@ const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 const site = env.SITE_URL || 'https://example.github.io';
 const base = env.BASE_PATH || '/';
 
-// A valid-format placeholder lets the site build with sample content before Sanity is set up.
+// In CI, refuse to deploy the sample site: a missing variable would otherwise go live unnoticed.
+if (process.env.GITHUB_ACTIONS === 'true' && !env.PUBLIC_SANITY_PROJECT_ID) {
+  throw new Error(
+    'PUBLIC_SANITY_PROJECT_ID is empty. Add it in GitHub: Settings → Secrets and variables → Actions → Variables tab → New repository variable.',
+  );
+}
+
+// Locally, a valid-format placeholder lets the site build with sample content before Sanity is set up.
 const projectId = env.PUBLIC_SANITY_PROJECT_ID || 'placeholder';
 const dataset = env.PUBLIC_SANITY_DATASET || 'production';
 

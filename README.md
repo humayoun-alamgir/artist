@@ -23,11 +23,10 @@ Without `PUBLIC_SANITY_PROJECT_ID`, the site builds from sample content in `src/
 3. **Invite the artist.** In Sanity Manage → Members, invite them with the Editor role.
 4. **GitHub repo**
    - Settings → Pages → Source: **GitHub Actions**.
-   - Settings → Secrets and variables → Actions → **Variables**:
-     - `PUBLIC_SANITY_PROJECT_ID`: your project ID
-     - `PUBLIC_SANITY_DATASET`: `production`
-     - `SITE_URL`: e.g. `https://username.github.io`, or `https://artistname.com`
-     - `BASE_PATH`: `/repo-name` for a project page, `/` for a custom domain or `username.github.io` repo
+   - Settings → Secrets and variables → Actions → **Variables** tab (not Secrets) → New repository variable:
+     - `PUBLIC_SANITY_PROJECT_ID`: your project ID (required: the build fails without it)
+     - `PUBLIC_SANITY_DATASET`: optional, defaults to `production`
+   - The site URL and base path are detected from the Pages settings automatically.
 5. **Auto-rebuild on publish**
    - Create a fine-grained GitHub token for this repo only, with permission *Contents: Read and write*.
    - In Sanity Manage → API → Webhooks, add a webhook:
@@ -41,8 +40,8 @@ Without `PUBLIC_SANITY_PROJECT_ID`, the site builds from sample content in `src/
        - `Accept: application/vnd.github+json`
 6. **Custom domain (optional).**
    - Add `public/CNAME` containing the domain.
-   - Point DNS at GitHub Pages.
-   - Set `BASE_PATH=/`.
+   - Point DNS at GitHub Pages and set the domain under Settings → Pages.
+   - Re-run the workflow: URLs switch to the new domain automatically.
 
 ## For the artist
 
