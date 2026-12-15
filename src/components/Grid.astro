@@ -1,0 +1,22 @@
+---
+import ArtworkCard from './ArtworkCard.astro';
+import type { Artwork } from '../lib/types';
+
+interface Props {
+  artworks: Artwork[];
+  /** How many leading cards load eagerly (above the fold). */
+  eager?: number;
+}
+
+const { artworks, eager = 0 } = Astro.props;
+---
+
+<ul class="grid" role="list">
+  {
+    artworks.map((artwork, i) => (
+      <li>
+        <ArtworkCard artwork={artwork} priority={i < eager} />
+      </li>
+    ))
+  }
+</ul>

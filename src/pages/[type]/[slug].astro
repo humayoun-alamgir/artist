@@ -1,0 +1,111 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import ZoomableImage from '../../components/ZoomableImage.astro';
+import { getContent } from '../../lib/content';
+import { artworkSchema, breadcrumbSchema } from '../../lib/schema';
+import { truncate } from '../../lib/text';
+import { artworkPath, typePath } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const { artworks } = await getContent();
+  return artworks.map((artwork) => ({
+    params: { type: artwork.type.slug, slug: artwork.slug },
+    props: { artwork },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { artwork } = Astro.props;
+const { settings } = await getContent();
+const site = Astro.site ?? new URL(Astro.url.origin);
+
+const description = artwork.descriptionText
+  ? truncate(artwork.descriptionText)
+  : truncate(`${artwork.title}${artwork.year ? ` (${artwork.year})` : ''}, ${artwork.type.title.toLowerCase()} by ${settings.artistName}. ${artwork.alt}.`);
+---
+
+<Base
+  title={artwork.title}
+  description={description}
+  ogImage={artwork.image.ogSrc}
+  ogType="article"
+  jsonLd={[
+    artworkSchema(artwork, settings, site),
+    breadcrumbSchema(
+      [
+        { name: artwork.type.title, path: typePath(artwork.type.slug) },
+        { name: artwork.title, path: artworkPath(artwork) },
+      ],
+      site,
+    ),
+  ]}
+>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href={typePath(artwork.type.slug)}>{artwork.type.title}</a> / <span aria-current="page">{artwork.title}</span>
+  </nav>
+
+  <article class="piece">
+    <figure class="piece__figure">
+      <ZoomableImage
+        image={artwork.image}
+        alt={artwork.alt}
+        title={artwork.title}
+        sizes="(min-width: 1000px) 62vw, 92vw"
+      />
+    </figure>
+
+    <div class="piece__info">
+      <h1>{artwork.title}</h1>
+      {artwork.year && <p class="piece__year">{artwork.year}</p>}
+      {artwork.descriptionHtml && <div class="prose" set:html={artwork.descriptionHtml} />}
+    </div>
+  </article>
+</Base>
+
+<style>
+  .crumbs {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .piece {
+    display: grid;
+    gap: calc(var(--gap) * 1.5);
+  }
+
+  @media (min-width: 1000px) {
+    .piece {
+      grid-template-columns: 5fr 3fr;
+      align-items: start;
+    }
+
+    .piece__info {
+      position: sticky;
+      top: 2rem;
+    }
+  }
+
+  .piece__figure {
+    margin: 0;
+  }
+
+  .piece__figure :global(.zoomable__trigger) {
+    width: fit-content;
+    margin-inline: auto;
+  }
+
+  .piece__figure :global(.zoomable__trigger > img) {
+    max-height: 85vh;
+    width: auto;
+    border: 1px solid var(--line);
+  }
+
+  .piece__year {
+    color: var(--muted);
+    margin-top: -0.25rem;
+    margin-bottom: 1.5rem;
+  }
+</style>

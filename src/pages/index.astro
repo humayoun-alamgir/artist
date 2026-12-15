@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import ArtworkImage from '../components/ArtworkImage.astro';
+import Grid from '../components/Grid.astro';
+import { artworksOfType, getContent, pickHero } from '../lib/content';
+import { personSchema } from '../lib/schema';
+import { artworkPath, typePath } from '../lib/url';
+
+/** Max works per type on the home page. */
+const PER_TYPE = 6;
+/** Shown for a type when the artist hasn't marked any of its works "Show on home page". */
+const FALLBACK_PER_TYPE = 3;
+
+const content = await getContent();
+const { settings, types } = content;
+const hero = pickHero(content);
+const site = Astro.site ?? new URL(Astro.url.origin);
+
+const groups = types.map((type) => {
+  const works = artworksOfType(content, type.id);
+  const featured = works.filter((a) => a.featured);
+  return {
+    type,
+    works: featured.length > 0 ? featured.slice(0, PER_TYPE) : works.slice(0, FALLBACK_PER_TYPE),
+  };
+});
+---
+
+<Base ogImage={hero?.image.ogSrc} jsonLd={[personSchema(settings, site)]}>
+  <section class="hero">
+    <div class="hero__text">
+      <p class="eyebrow">{settings.tagline || 'Portfolio'}</p>
+      <h1>{settings.artistName}</h1>
+      {settings.seoDescription && <p class="hero__lede">{settings.seoDescription}</p>}
+      {groups.length > 0 && <a class="button" href="#work">View selected work</a>}
+    </div>
+    {
+      hero && (
+        <a class="hero__art" href={artworkPath(hero)}>
+          <ArtworkImage image={hero.image} alt={hero.alt} sizes="(min-width: 900px) 55vw, 92vw" priority />
+          <span class="hero__caption">
+            {hero.title}
+            {hero.year && `, ${hero.year}`}
+          </span>
+        </a>
+      )
+    }
+  </section>
+
+  <div id="work" class="groups">
+    {
+      groups.map(({ type, works }) => (
+        <section aria-labelledby={`type-${type.slug}`}>
+          <div class="section-head">
+            <h2 id={`type-${type.slug}`}>
+              <a href={typePath(type.slug)}>{type.title}</a>
+            </h2>
+            <a href={typePath(type.slug)}>View all {type.title} →</a>
+          </div>
+          <Grid artworks={works} />
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: calc(var(--gap) * 1.5);
+    align-items: center;
+    margin-bottom: clamp(3rem, 8vw, 6rem);
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 2fr 3fr;
+    }
+  }
+
+  .hero__lede {
+    color: var(--muted);
+    max-width: 42ch;
+    margin-bottom: 2rem;
+  }
+
+  .hero__art {
+    text-decoration: none;
+  }
+
+  .hero__art :global(img) {
+    max-height: 80vh;
+    width: auto;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+  }
+
+  .hero__caption {
+    display: block;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 0.75rem;
+    font-style: italic;
+  }
+
+  .groups {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+    scroll-margin-top: 2rem;
+  }
+
+  .section-head h2 a {
+    text-decoration: none;
+  }
+
+  .section-head > a {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .section-head > a:hover {
+    color: var(--paper);
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Grid from '../../components/Grid.astro';
+import { artworksOfType, getContent } from '../../lib/content';
+import { breadcrumbSchema, collectionSchema } from '../../lib/schema';
+import { typePath } from '../../lib/url';
+
+export const getStaticPaths = (async () => {
+  const content = await getContent();
+  return content.types.map((type) => ({
+    params: { type: type.slug },
+    props: { type, artworks: artworksOfType(content, type.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { type, artworks } = Astro.props;
+const { settings } = await getContent();
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<Base
+  title={type.title}
+  description={type.description || `${type.title} by ${settings.artistName}: a gallery of ${artworks.length} works.`}
+  ogImage={artworks[0]?.image.ogSrc}
+  jsonLd={[
+    collectionSchema(type, artworks, site),
+    breadcrumbSchema([{ name: type.title, path: typePath(type.slug) }], site),
+  ]}
+>
+  <header class="type-head">
+    <h1>{type.title}</h1>
+    {type.description && <p class="type-head__intro">{type.description}</p>}
+  </header>
+  <Grid artworks={artworks} eager={3} />
+</Base>
+
+<style>
+  .type-head {
+    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .type-head__intro {
+    color: var(--muted);
+    max-width: 60ch;
+  }
+</style>

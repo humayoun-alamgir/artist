@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import ArtworkImage from '../components/ArtworkImage.astro';
+import { getContent } from '../lib/content';
+import { personSchema } from '../lib/schema';
+import { truncate } from '../lib/text';
+import { withBase } from '../lib/url';
+
+const { settings } = await getContent();
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<Base
+  title="About"
+  description={settings.bioText ? truncate(settings.bioText) : `About ${settings.artistName}.`}
+  ogImage={settings.portrait?.ogSrc}
+  jsonLd={[personSchema(settings, site)]}
+>
+  <div class="about">
+    {
+      settings.portrait && (
+        <ArtworkImage
+          class="about__portrait"
+          image={settings.portrait}
+          alt={`Portrait of ${settings.artistName}`}
+          sizes="(min-width: 800px) 360px, 92vw"
+          priority
+        />
+      )
+    }
+    <div>
+      <h1>About {settings.artistName}</h1>
+      {settings.location && <p class="eyebrow">{settings.location}</p>}
+      {settings.bioHtml ? <div class="prose" set:html={settings.bioHtml} /> : <p>Bio coming soon.</p>}
+      <a class="button" href={withBase('/contact/')}>Get in touch</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    gap: calc(var(--gap) * 1.5);
+    align-items: start;
+  }
+
+  @media (min-width: 800px) {
+    .about {
+      grid-template-columns: 360px 1fr;
+    }
+  }
+
+  .about :global(.about__portrait) {
+    border: 1px solid var(--line);
+  }
+</style>
