@@ -1,5 +1,5 @@
 :root {
-  /* light-dark(light value, dark value): follows the OS setting unless the visitor picks a theme */
+  /* light-dark(light value, dark value): light by default, dark when the visitor picks it */
   --ink: light-dark(#f6f3ee, #0b0b0b);
   --ink-2: light-dark(#ece7df, #161616);
   --line: light-dark(#d6cfc3, #2a2a2a);
@@ -10,7 +10,7 @@
   --gap: clamp(1rem, 2.5vw, 2rem);
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 :root[data-theme='light'] {
@@ -300,7 +300,7 @@ ul[role='list'] {
   height: 1.1rem;
 }
 
-/* Without JS there's no theme attribute, the OS theme applies and the toggle is hidden. */
+/* Without JS there's no theme attribute: the light theme applies and the toggle is hidden. */
 :root:not([data-theme]) .theme-toggle {
   display: none;
 }

@@ -16,6 +16,8 @@ Without `PUBLIC_SANITY_PROJECT_ID`, the site builds from sample content in `src/
 
 ## One-time setup
 
+See **[SETUP.md](SETUP.md)** for the full step-by-step guide. Summary:
+
 1. **Sanity project.** Create one at https://www.sanity.io/manage (free plan).
    - Note the project ID.
    - Dataset: `production` (public).
